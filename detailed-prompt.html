@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DOT CLICKER 3000</title>
+  <style>
+    :root {
+      --bg-1: #f7f9ff;
+      --bg-2: #dfe9ff;
+      --ink: #13233a;
+      --panel: rgba(255, 255, 255, 0.84);
+      --accent: #1f8d4a;
+      --danger: #d12222;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Arial Black", "Impact", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 15% 10%, #ffffff 0%, var(--bg-1) 35%, var(--bg-2) 100%);
+      overflow: hidden;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .panel {
+      width: min(92vw, 680px);
+      padding: clamp(20px, 4vw, 40px);
+      border-radius: 24px;
+      background: var(--panel);
+      box-shadow: 0 20px 60px rgba(10, 25, 60, 0.2);
+      text-align: center;
+      backdrop-filter: blur(8px);
+    }
+
+    h1 {
+      margin: 0;
+      line-height: 0.94;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: clamp(2.2rem, 10vw, 5.8rem);
+      color: #0f1f36;
+      text-shadow: 0 6px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .sub {
+      margin-top: 14px;
+      font-family: "Verdana", sans-serif;
+      font-size: clamp(0.9rem, 2.6vw, 1.2rem);
+      letter-spacing: 0.03em;
+      color: #2d4364;
+    }
+
+    .main-btn {
+      margin-top: 26px;
+      border: 0;
+      border-radius: 999px;
+      padding: 14px 34px;
+      font-size: clamp(1rem, 3.6vw, 1.3rem);
+      font-weight: 700;
+      font-family: "Verdana", sans-serif;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: white;
+      background: linear-gradient(180deg, #299f56 0%, #11713a 100%);
+      box-shadow: 0 10px 24px rgba(17, 113, 58, 0.35);
+      cursor: pointer;
+      min-width: 150px;
+    }
+
+    .main-btn:active {
+      transform: translateY(1px);
+    }
+
+    #countdownValue {
+      margin: 0;
+      font-size: clamp(3rem, 20vw, 9rem);
+      line-height: 1;
+      color: #132c4e;
+      text-shadow: 0 8px 20px rgba(20, 44, 78, 0.2);
+    }
+
+    #gameScreen {
+      display: none;
+      position: absolute;
+      inset: 0;
+    }
+
+    #gameScreen.active {
+      display: block;
+    }
+
+    .hud {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      z-index: 20;
+      pointer-events: none;
+      padding: calc(10px + env(safe-area-inset-top)) clamp(12px, 3vw, 24px) 10px;
+      font-family: "Verdana", sans-serif;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .timer-wrap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: calc(14px + env(safe-area-inset-top));
+      min-width: 170px;
+      text-align: center;
+    }
+
+    .score-wrap {
+      position: absolute;
+      right: clamp(12px, 3vw, 24px);
+      top: calc(14px + env(safe-area-inset-top));
+      min-width: 120px;
+      text-align: right;
+    }
+
+    .hud-label {
+      font-size: clamp(0.64rem, 2.2vw, 0.78rem);
+      opacity: 0.74;
+    }
+
+    .hud-value {
+      margin-top: 2px;
+      font-size: clamp(1.15rem, 4.4vw, 1.8rem);
+      color: #103056;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.8);
+    }
+
+    #playField {
+      position: absolute;
+      inset: 0;
+    }
+
+    .dot {
+      position: absolute;
+      width: clamp(64px, 11vw, 104px);
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 0;
+      cursor: pointer;
+      background: rgb(31, 141, 74);
+      box-shadow: 0 10px 20px rgba(18, 60, 34, 0.27), inset 0 2px 7px rgba(255, 255, 255, 0.35);
+      transition: transform 0.08s ease-out;
+      outline: none;
+      touch-action: manipulation;
+    }
+
+    .dot:active {
+      transform: scale(0.96);
+    }
+
+    #finalScore {
+      margin-top: 16px;
+      font-family: "Verdana", sans-serif;
+      font-size: clamp(1.1rem, 3.8vw, 1.7rem);
+      color: #203a5f;
+    }
+
+    @media (max-width: 600px) {
+      .panel {
+        border-radius: 18px;
+      }
+
+      .main-btn {
+        min-width: 168px;
+        padding: 14px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <section id="titleScreen" class="screen active" aria-live="polite">
+    <div class="panel">
+      <h1>DOT CLICKER<br />3000</h1>
+      <div class="sub">Click every dot before time runs out.</div>
+      <button id="startBtn" class="main-btn" type="button">Start</button>
+    </div>
+  </section>
+
+  <section id="countdownScreen" class="screen" aria-live="assertive">
+    <div class="panel">
+      <h2 id="countdownValue">3</h2>
+      <div class="sub">Get ready</div>
+    </div>
+  </section>
+
+  <section id="gameScreen" aria-label="Game screen">
+    <div class="hud">
+      <div class="timer-wrap">
+        <div class="hud-label">Time</div>
+        <div id="timeLeft" class="hud-value">10.0s</div>
+      </div>
+      <div class="score-wrap">
+        <div class="hud-label">Score</div>
+        <div id="score" class="hud-value">0</div>
+      </div>
+    </div>
+    <div id="playField"></div>
+  </section>
+
+  <section id="gameOverScreen" class="screen" aria-live="polite">
+    <div class="panel">
+      <h1 style="font-size: clamp(2.2rem, 12vw, 5.2rem);">Game Over</h1>
+      <div id="finalScore">Score: 0</div>
+      <button id="replayBtn" class="main-btn" type="button">Replay</button>
+    </div>
+  </section>
+
+  <script>
+    const titleScreen = document.getElementById("titleScreen");
+    const countdownScreen = document.getElementById("countdownScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const gameOverScreen = document.getElementById("gameOverScreen");
+
+    const startBtn = document.getElementById("startBtn");
+    const replayBtn = document.getElementById("replayBtn");
+    const countdownValue = document.getElementById("countdownValue");
+    const scoreEl = document.getElementById("score");
+    const timeLeftEl = document.getElementById("timeLeft");
+    const finalScoreEl = document.getElementById("finalScore");
+    const playField = document.getElementById("playField");
+
+    let score = 0;
+    let clickLimit = 10;
+    let streak = 0;
+    let roundStart = 0;
+    let roundRaf = 0;
+    let activeDot = null;
+    let roundLive = false;
+
+    function setActiveScreen(name) {
+      titleScreen.classList.remove("active");
+      countdownScreen.classList.remove("active");
+      gameScreen.classList.remove("active");
+      gameOverScreen.classList.remove("active");
+
+      if (name === "title") titleScreen.classList.add("active");
+      if (name === "countdown") countdownScreen.classList.add("active");
+      if (name === "game") gameScreen.classList.add("active");
+      if (name === "gameover") gameOverScreen.classList.add("active");
+    }
+
+    function resetGameState() {
+      score = 0;
+      clickLimit = 10;
+      streak = 0;
+      scoreEl.textContent = "0";
+      timeLeftEl.textContent = "10.0s";
+      clearDot();
+      stopRoundTicker();
+    }
+
+    function startCountdown() {
+      setActiveScreen("countdown");
+      let value = 3;
+      countdownValue.textContent = String(value);
+
+      const id = setInterval(() => {
+        value -= 1;
+        if (value > 0) {
+          countdownValue.textContent = String(value);
+          return;
+        }
+
+        clearInterval(id);
+        countdownValue.textContent = "GO";
+        setTimeout(() => {
+          startGame();
+        }, 250);
+      }, 1000);
+    }
+
+    function startGame() {
+      resetGameState();
+      setActiveScreen("game");
+      spawnDot();
+    }
+
+    function stopRoundTicker() {
+      if (roundRaf) {
+        cancelAnimationFrame(roundRaf);
+        roundRaf = 0;
+      }
+      roundLive = false;
+    }
+
+    function clearDot() {
+      if (activeDot) {
+        activeDot.remove();
+        activeDot = null;
+      }
+    }
+
+    function spawnDot() {
+      clearDot();
+      stopRoundTicker();
+
+      const dot = document.createElement("button");
+      dot.className = "dot";
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Click dot");
+
+      playField.appendChild(dot);
+      const dotSize = dot.offsetWidth;
+      const topPadding = Math.max(92, Math.round(window.innerHeight * 0.15));
+      const left = Math.random() * Math.max(0, window.innerWidth - dotSize - 8) + 4;
+      const top = Math.random() * Math.max(0, window.innerHeight - topPadding - dotSize - 8) + topPadding;
+
+      dot.style.left = left + "px";
+      dot.style.top = top + "px";
+
+      dot.addEventListener("click", onDotClick, { passive: true });
+      activeDot = dot;
+
+      roundStart = performance.now();
+      roundLive = true;
+      tickRound();
+    }
+
+    function updateDotColor(remaining) {
+      if (!activeDot) return;
+      const progress = 1 - remaining / clickLimit;
+      const clamped = Math.min(1, Math.max(0, progress));
+      const red = Math.round(31 + (209 - 31) * clamped);
+      const green = Math.round(141 + (34 - 141) * clamped);
+      const blue = Math.round(74 + (34 - 74) * clamped);
+      activeDot.style.backgroundColor = "rgb(" + red + "," + green + "," + blue + ")";
+    }
+
+    function tickRound() {
+      if (!roundLive) return;
+
+      const elapsed = (performance.now() - roundStart) / 1000;
+      const remaining = clickLimit - elapsed;
+
+      if (remaining <= 0) {
+        timeLeftEl.textContent = "0.0s";
+        updateDotColor(0);
+        endGame();
+        return;
+      }
+
+      timeLeftEl.textContent = remaining.toFixed(1) + "s";
+      updateDotColor(remaining);
+
+      roundRaf = requestAnimationFrame(tickRound);
+    }
+
+    function onDotClick() {
+      if (!roundLive) return;
+
+      score += 1;
+      streak += 1;
+      scoreEl.textContent = String(score);
+
+      if (streak >= 3) {
+        clickLimit = Math.max(1, +(clickLimit - 0.1).toFixed(1));
+        streak = 0;
+      }
+
+      spawnDot();
+    }
+
+    function endGame() {
+      stopRoundTicker();
+      clearDot();
+      finalScoreEl.textContent = "Score: " + score;
+      setActiveScreen("gameover");
+    }
+
+    startBtn.addEventListener("click", startCountdown);
+    replayBtn.addEventListener("click", startCountdown);
+
+    window.addEventListener("resize", () => {
+      if (activeDot) {
+        spawnDot();
+      }
+    });
+  </script>
+</body>
+</html>
